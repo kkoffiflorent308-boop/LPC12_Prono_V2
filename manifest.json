@@ -1,0 +1,13 @@
+
+{
+  "name": "LPC12_Prono",
+  "short_name": "LPC12",
+  "description": "Pronostics, analyses et statistiques football LPC12",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0756c9",
+  "lang": "fr"
+}
