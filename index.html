@@ -169,15 +169,50 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
   <div id="partners"></div>
 </section>
 
+
 <section class="page" id="matches">
   <div class="section-title">⚽ Matchs de football</div>
+
   <div class="card">
-    <p style="font-size:13px;color:#70819a">
-      Les rencontres seront chargées depuis notre source de données
-      football après connexion de l'API.
+    <strong>Rencontres et résultats</strong>
+    <p class="note">
+      Consulte les scores en direct et le calendrier des matchs.
     </p>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px">
+      <button class="copy" id="btn-live" type="button">
+        🔴 En direct
+      </button>
+
+      <button class="copy" id="btn-date" type="button">
+        📅 Programme du jour
+      </button>
+    </div>
+
+    <div style="margin-top:15px">
+      <label for="match-date">Choisir une date :</label>
+      <input
+        type="date"
+        id="match-date"
+        style="width:100%;padding:12px;margin-top:8px;border:1px solid #ddd;border-radius:10px"
+      >
+    </div>
+
+    <button
+      class="copy"
+      id="btn-search"
+      type="button"
+      style="width:100%;margin-top:12px"
+    >
+      Rechercher les matchs
+    </button>
   </div>
-  <div class="empty">Les matchs réels seront affichés ici après intégration de l'API.</div>
+
+  <div id="match-status" class="empty">
+    Les rencontres apparaîtront ici après connexion à l'API.
+  </div>
+
+  <div id="match-list"></div>
 </section>
 
 <section class="page" id="predictions">
