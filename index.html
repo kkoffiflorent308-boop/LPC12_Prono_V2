@@ -263,5 +263,15 @@ function copyCode(){
   }else alert("Code promo : LPC12");
 }
 </script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(() => console.log("LPC12_Prono : application prête"))
+      .catch((error) => console.error("Erreur PWA :", error));
+  });
+}
+</script> 
 </body>
 </html>
