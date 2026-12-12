@@ -352,6 +352,7 @@ async function loadMatches(mode = "date") {
     matchStatus.textContent = fixtures.length + " rencontre(s) trouvée(s).";
 
     
+
 fixtures.forEach((match) => {
   const card = document.createElement("div");
   card.className = "card";
@@ -372,17 +373,43 @@ fixtures.forEach((match) => {
     label = "TERMINÉ";
     color = "#13a66a";
   } else if (["PST", "SUSP", "INT", "ABD"].includes(code)) {
-    label = match.fixture.status.long || "Match interrompu";
+    label = match.fixture?.status?.long || "Match interrompu";
     color = "#e58a00";
   } else if (code === "CANC") {
     label = "ANNULÉ";
     color = "#e53935";
   }
 
+  // Drapeaux des pays
+  const flags = {
+    "Ivory Coast": "🇨🇮",
+    "Côte d'Ivoire": "🇨🇮",
+    "France": "🇫🇷",
+    "England": "🏴",
+    "Spain": "🇪🇸",
+    "Italy": "🇮🇹",
+    "Germany": "🇩🇪",
+    "Portugal": "🇵🇹",
+    "Brazil": "🇧🇷",
+    "Argentina": "🇦🇷",
+    "Morocco": "🇲🇦",
+    "Senegal": "🇸🇳",
+    "Ghana": "🇬🇭",
+    "Nigeria": "🇳🇬",
+    "Belgium": "🇧🇪",
+    "Netherlands": "🇳🇱",
+    "Turkey": "🇹🇷",
+    "Saudi-Arabia": "🇸🇦",
+    "Japan": "🇯🇵",
+    "USA": "🇺🇸"
+  };
+
   const league = document.createElement("div");
   league.textContent =
-    (match.league?.country || "") + " • " +
+    (flags[match.league?.country] || "🌍") + "  " +
+    (match.league?.country || "International") + " • " +
     (match.league?.name || "Championnat");
+
   league.style.cssText =
     "font-size:12px;color:#70819a;font-weight:bold;margin-bottom:12px";
 
@@ -391,12 +418,33 @@ fixtures.forEach((match) => {
   status.style.cssText =
     "font-size:11px;font-weight:bold;color:" + color;
 
+  // Affichage des équipes et de leurs logos
   const teams = document.createElement("div");
   teams.className = "teams";
 
-  const home = document.createElement("div");
-  home.className = "team";
-  home.textContent = match.teams?.home?.name || "Domicile";
+  function createTeam(teamData, fallback) {
+    const box = document.createElement("div");
+    box.className = "team";
+
+    if (teamData?.logo) {
+      const logo = document.createElement("img");
+      logo.src = teamData.logo;
+      logo.alt = teamData.name || fallback;
+      logo.style.cssText =
+        "width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 7px";
+      logo.onerror = () => logo.remove();
+      box.appendChild(logo);
+    }
+
+    const name = document.createElement("div");
+    name.textContent = teamData?.name || fallback;
+    box.appendChild(name);
+
+    return box;
+  }
+
+  const home = createTeam(match.teams?.home, "Domicile");
+  const away = createTeam(match.teams?.away, "Extérieur");
 
   const score = document.createElement("div");
   score.className = "score";
@@ -408,19 +456,17 @@ fixtures.forEach((match) => {
     score.textContent = "VS";
   }
 
-  const away = document.createElement("div");
-  away.className = "team";
-  away.textContent = match.teams?.away?.name || "Extérieur";
-
   teams.append(home, score, away);
 
+  // Heure et état du match
   const time = document.createElement("div");
   time.className = "note";
 
   if (finishedCodes.includes(code)) {
     time.textContent = "Résultat final";
   } else if (liveCodes.includes(code)) {
-    time.textContent = match.fixture?.status?.long || "Match en cours";
+    time.textContent =
+      match.fixture?.status?.long || "Match en cours";
   } else if (match.fixture?.date) {
     time.textContent = "Coup d'envoi : " +
       new Intl.DateTimeFormat("fr-FR", {
@@ -432,9 +478,49 @@ fixtures.forEach((match) => {
     time.textContent = match.fixture?.status?.long || "";
   }
 
-  card.append(league, status, teams, time);
+  // Bouton pour afficher les détails
+  const detailButton = document.createElement("button");
+  detailButton.textContent = "＋ Détails du match";
+  detailButton.className = "copy";
+  detailButton.style.cssText =
+    "width:100%;margin-top:14px";
+
+  const details = document.createElement("div");
+  details.style.cssText =
+    "display:none;background:#eef5ff;padding:12px;border-radius:10px;margin-top:10px;font-size:12px;line-height:1.9";
+
+  const venue = match.fixture?.venue?.name || "Non disponible";
+  const city = match.fixture?.venue?.city || "Non disponible";
+  const round = match.league?.round || "Non disponible";
+  const referee = match.fixture?.referee || "Non disponible";
+
+  details.textContent =
+    "🏟️ Stade : " + venue +
+    "\n📍 Ville : " + city +
+    "\n🏆 Journée : " + round +
+    "\n👨‍⚖️ Arbitre : " + referee;
+
+  details.style.whiteSpace = "pre-line";
+
+  detailButton.addEventListener("click", () => {
+    const isHidden = details.style.display === "none";
+    details.style.display = isHidden ? "block" : "none";
+    detailButton.textContent =
+      isHidden ? "－ Masquer les détails" : "＋ Détails du match";
+  });
+
+  card.append(
+    league,
+    status,
+    teams,
+    time,
+    detailButton,
+    details
+  );
+
   matchList.appendChild(card);
 });
+  
 
 
   } catch (error) {
