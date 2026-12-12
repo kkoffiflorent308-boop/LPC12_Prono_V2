@@ -20,6 +20,7 @@ exports.handler = async (event) => {
   try {
     const params = event.queryStringParameters || {};
     const query = {};
+    query.timezone = "Africa/Abidjan";
 
     if (params.live === "all") {
       query.live = "all";
