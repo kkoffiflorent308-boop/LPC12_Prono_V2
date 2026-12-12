@@ -351,28 +351,91 @@ async function loadMatches(mode = "date") {
 
     matchStatus.textContent = fixtures.length + " rencontre(s) trouvée(s).";
 
-    fixtures.forEach((match) => {
-      const card = document.createElement("div");
-      card.className = "card";
+    
+fixtures.forEach((match) => {
+  const card = document.createElement("div");
+  card.className = "card";
 
-      const league = document.createElement("strong");
-      league.textContent = match.league?.name || "Championnat";
+  const code = match.fixture?.status?.short || "NS";
+  const elapsed = match.fixture?.status?.elapsed;
 
-      const teams = document.createElement("p");
-      teams.textContent =
-        (match.teams?.home?.name || "Équipe domicile") +
-        "  " + (match.goals?.home ?? "-") +
-        " - " + (match.goals?.away ?? "-") +
-        "  " + (match.teams?.away?.name || "Équipe extérieure");
+  const liveCodes = ["1H", "HT", "2H", "ET", "BT", "P", "LIVE"];
+  const finishedCodes = ["FT", "AET", "PEN", "AWD", "WO"];
 
-      const status = document.createElement("p");
-      status.className = "note";
-      status.textContent =
-        match.fixture?.status?.long || "Statut inconnu";
+  let label = "À VENIR";
+  let color = "#0756c9";
 
-      card.append(league, teams, status);
-      matchList.appendChild(card);
-    });
+  if (liveCodes.includes(code)) {
+    label = "🔴 EN DIRECT" + (elapsed ? " • " + elapsed + "'" : "");
+    color = "#e53935";
+  } else if (finishedCodes.includes(code)) {
+    label = "TERMINÉ";
+    color = "#13a66a";
+  } else if (["PST", "SUSP", "INT", "ABD"].includes(code)) {
+    label = match.fixture.status.long || "Match interrompu";
+    color = "#e58a00";
+  } else if (code === "CANC") {
+    label = "ANNULÉ";
+    color = "#e53935";
+  }
+
+  const league = document.createElement("div");
+  league.textContent =
+    (match.league?.country || "") + " • " +
+    (match.league?.name || "Championnat");
+  league.style.cssText =
+    "font-size:12px;color:#70819a;font-weight:bold;margin-bottom:12px";
+
+  const status = document.createElement("div");
+  status.textContent = label;
+  status.style.cssText =
+    "font-size:11px;font-weight:bold;color:" + color;
+
+  const teams = document.createElement("div");
+  teams.className = "teams";
+
+  const home = document.createElement("div");
+  home.className = "team";
+  home.textContent = match.teams?.home?.name || "Domicile";
+
+  const score = document.createElement("div");
+  score.className = "score";
+
+  if (match.goals?.home !== null && match.goals?.home !== undefined) {
+    score.textContent =
+      match.goals.home + " - " + match.goals.away;
+  } else {
+    score.textContent = "VS";
+  }
+
+  const away = document.createElement("div");
+  away.className = "team";
+  away.textContent = match.teams?.away?.name || "Extérieur";
+
+  teams.append(home, score, away);
+
+  const time = document.createElement("div");
+  time.className = "note";
+
+  if (finishedCodes.includes(code)) {
+    time.textContent = "Résultat final";
+  } else if (liveCodes.includes(code)) {
+    time.textContent = match.fixture?.status?.long || "Match en cours";
+  } else if (match.fixture?.date) {
+    time.textContent = "Coup d'envoi : " +
+      new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Africa/Abidjan"
+      }).format(new Date(match.fixture.date));
+  } else {
+    time.textContent = match.fixture?.status?.long || "";
+  }
+
+  card.append(league, status, teams, time);
+  matchList.appendChild(card);
+});
+
 
   } catch (error) {
     matchStatus.textContent = "Impossible de charger les matchs : " + error.message;
