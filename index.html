@@ -299,6 +299,98 @@ function copyCode(){
   }else alert("Code promo : LPC12");
 }
 </script>
+ 
+<script>
+const matchStatus = document.getElementById("match-status");
+const matchList = document.getElementById("match-list");
+const matchDate = document.getElementById("match-date");
+
+function localDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+matchDate.value = localDate();
+
+async function loadMatches(mode = "date") {
+  matchStatus.textContent = "Chargement des rencontres...";
+  matchList.innerHTML = "";
+
+  let url = "/.netlify/functions/matches";
+
+  if (mode === "live") {
+    url += "?live=all";
+  } else {
+    const date = mode === "today" ? localDate() : matchDate.value;
+
+    if (!date) {
+      matchStatus.textContent = "Choisis une date.";
+      return;
+    }
+
+    url += "?date=" + encodeURIComponent(date);
+  }
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok || data.error) {
+      throw new Error(data.error || "Erreur du serveur.");
+    }
+
+    const fixtures = data.response || [];
+
+    if (fixtures.length === 0) {
+      matchStatus.textContent = "Aucun match trouvé pour cette recherche.";
+      return;
+    }
+
+    matchStatus.textContent = fixtures.length + " rencontre(s) trouvée(s).";
+
+    fixtures.forEach((match) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const league = document.createElement("strong");
+      league.textContent = match.league?.name || "Championnat";
+
+      const teams = document.createElement("p");
+      teams.textContent =
+        (match.teams?.home?.name || "Équipe domicile") +
+        "  " + (match.goals?.home ?? "-") +
+        " - " + (match.goals?.away ?? "-") +
+        "  " + (match.teams?.away?.name || "Équipe extérieure");
+
+      const status = document.createElement("p");
+      status.className = "note";
+      status.textContent =
+        match.fixture?.status?.long || "Statut inconnu";
+
+      card.append(league, teams, status);
+      matchList.appendChild(card);
+    });
+
+  } catch (error) {
+    matchStatus.textContent = "Impossible de charger les matchs : " + error.message;
+  }
+}
+
+document.getElementById("btn-live").addEventListener("click", () => {
+  loadMatches("live");
+});
+
+document.getElementById("btn-date").addEventListener("click", () => {
+  loadMatches("today");
+});
+
+document.getElementById("btn-search").addEventListener("click", () => {
+  loadMatches("date");
+});
+</script>
   
 <script>
 if ("serviceWorker" in navigator) {
