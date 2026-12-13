@@ -5,18 +5,33 @@ import { supabase } from "./supabase.js";
 export async function getMyFavorites() {
   const { data, error } = await supabase
     .from("favorites")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select("*");
 
   if (error) throw error;
   return data;
 }
 
+// Obtenir l'identifiant de l'utilisateur connecté
+async function getUserId() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error) throw error;
+  if (!user) throw new Error("Veuillez vous connecter.");
+
+  return user.id;
+}
+
 // Ajouter un match favori
 export async function addFavoriteMatch(matchId) {
+  const userId = await getUserId();
+
   const { data, error } = await supabase
     .from("favorites")
-    .insert({ match_id: matchId })
+    .insert({
+      user_id: userId,
+      match_id: matchId
+    })
     .select()
     .single();
 
@@ -26,9 +41,14 @@ export async function addFavoriteMatch(matchId) {
 
 // Ajouter une équipe favorite
 export async function addFavoriteTeam(teamName) {
+  const userId = await getUserId();
+
   const { data, error } = await supabase
     .from("favorites")
-    .insert({ team_name: teamName })
+    .insert({
+      user_id: userId,
+      team_name: teamName
+    })
     .select()
     .single();
 
