@@ -260,13 +260,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <section class="page" id="account">
   <div class="section-title">👤 Mon compte</div>
-  <div class="card">
-    <strong>Bienvenue sur LPC12_Prono</strong>
-    <p style="font-size:13px;color:#70819a">
-      L'inscription, la connexion et le profil seront ajoutés
-      lors de la prochaine étape.
-    </p>
-  </div>
+  <div id="auth-container"></div>
 </section>
 
 <footer>
@@ -572,14 +566,8 @@ if ("serviceWorker" in navigator) {
 </script> 
   
 <script type="module" src="/main.js"></script>
-<section id="auth-container" class="page">
-  <div style="padding:20px;">
-    <h2>Mon compte LPC12</h2>
-    <p>Inscris-toi ou connecte-toi pour accéder à ton espace.</p>
-  </div>
-</section>
-
+<script type="module" src="/main.js"></script>
 <script type="module" src="/auth-ui.js"></script>
-<
-  /body>
+
+</body>
 </html>
